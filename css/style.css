@@ -129,21 +129,41 @@ address { font-style: normal; }
 }
 .hero-media {
   position: absolute; inset: 0;
-  /* Drop a real photo at assets/hero-excavator.jpg — it appears automatically */
+  /* Replace assets/hero-excavator.jpg with your own photo (same name) any time */
   background:
-    linear-gradient(100deg, rgba(14,28,90,.96) 0%, rgba(21,40,123,.88) 45%, rgba(21,40,123,.55) 100%),
-    url("../assets/hero-excavator.jpg") center / cover no-repeat,
-    radial-gradient(circle at 85% 30%, rgba(56,152,40,.45), transparent 45%),
+    linear-gradient(90deg, rgba(14,28,90,.94) 0%, rgba(21,40,123,.84) 36%, rgba(21,40,123,.32) 62%, rgba(14,28,90,.08) 100%),
+    url("../assets/hero-excavator.jpg") right center / cover no-repeat,
     linear-gradient(135deg, #15287B 0%, #0E1C5A 100%);
 }
 .hero-media::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; opacity: .3;
   background-image:
     linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
   background-size: 48px 48px;
 }
-.hero-inner { position: relative; z-index: 1; }
+.hero-inner {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center;
+}
+.hero-visual { position: relative; height: 480px; }
+.hero-card {
+  position: absolute; margin: 0; width: 62%;
+  border-radius: 14px; overflow: hidden; background: #0E1C5A;
+  border: 4px solid #fff; box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  transition: transform .3s;
+}
+.hero-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.hero-card figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 14px 10px;
+  font-family: var(--font-head); font-weight: 700; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase;
+  color: #fff; background: linear-gradient(180deg, transparent, rgba(14,28,90,.9));
+}
+.hero-card figcaption::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; }
+.hc-1 { top: 0; left: 0; transform: rotate(-3deg); z-index: 1; }
+.hc-2 { top: 70px; right: 0; width: 52%; transform: rotate(3deg); z-index: 2; }
+.hc-3 { bottom: 0; left: 14%; transform: rotate(-1deg); z-index: 3; }
+.hero-card:hover { transform: rotate(0) scale(1.03); z-index: 4; }
 .eyebrow {
   font-family: var(--font-head); font-weight: 700; font-size: .8rem;
   letter-spacing: .18em; text-transform: uppercase; color: var(--green);
@@ -154,7 +174,7 @@ address { font-style: normal; }
 .eyebrow-light::before { background: #9EE08F; }
 .hero-title {
   color: #fff; font-weight: 800; text-transform: uppercase;
-  font-size: clamp(2rem, 4.6vw, 3.6rem); letter-spacing: .01em;
+  font-size: clamp(2rem, 3.7vw, 3.3rem); letter-spacing: .01em;
   max-width: 900px; margin-bottom: .5em;
 }
 .hero-title .accent { display: block; color: #7FD46B; }
@@ -207,51 +227,54 @@ address { font-style: normal; }
   transform: rotate(-45deg);
 }
 
-/* ---------- Image placeholders ----------
-   Each container layers: gradient overlay → real photo (if present) → branded fallback.
-   Add real photos to /assets with the file names below; no code changes needed. */
-.media-ph {
-  position: relative; aspect-ratio: 16 / 10;
-  background-color: var(--navy);
-  background-size: cover; background-position: center;
+/* ---------- Image carousels ----------
+   Each card shows 3 images that slide automatically.
+   To use your own photos, replace the files in /assets with the same names. */
+.slider {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  background: linear-gradient(135deg, #15287B 0%, #0E1C5A 100%);
 }
-.media-ph::after {
-  content: attr(aria-label);
-  position: absolute; left: 14px; bottom: 12px; right: 14px;
-  font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-  color: rgba(255,255,255,.75);
+.slides {
+  display: flex; height: 100%;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none;
 }
-.ph-solar {
-  background-image:
-    linear-gradient(180deg, rgba(21,40,123,.05) 40%, rgba(14,28,90,.75) 100%),
-    url("../assets/solar-site.jpg"),
-    repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 2px, transparent 2px 26px),
-    linear-gradient(135deg, #1E3A8A 0%, #15287B 55%, #389828 140%);
+.slides::-webkit-scrollbar { display: none; }
+.slides img {
+  flex: 0 0 100%; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  scroll-snap-align: start; min-width: 0;
 }
-.ph-tower {
-  background-image:
-    linear-gradient(180deg, rgba(21,40,123,.05) 40%, rgba(14,28,90,.75) 100%),
-    url("../assets/transmission-tower.jpg"),
-    repeating-linear-gradient(60deg, rgba(255,255,255,.07) 0 2px, transparent 2px 22px),
-    repeating-linear-gradient(-60deg, rgba(255,255,255,.07) 0 2px, transparent 2px 22px),
-    linear-gradient(160deg, #15287B 0%, #0E1C5A 100%);
+.slider::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 18%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(14,28,90,.28));
 }
-.ph-excavator, .ph-kobelco, .ph-lnt, .ph-midsize, .ph-support {
-  background-image:
-    linear-gradient(180deg, rgba(21,40,123,.05) 40%, rgba(14,28,90,.75) 100%),
-    var(--ph-photo),
-    radial-gradient(circle at 75% 35%, rgba(56,152,40,.5), transparent 55%),
-    linear-gradient(135deg, #15287B 0%, #0E1C5A 100%);
+.slider-dots {
+  position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2;
+  display: flex; justify-content: center; gap: 4px;
 }
-.ph-excavator { --ph-photo: url("../assets/excavator-fleet.jpg"); }
-.ph-kobelco   { --ph-photo: url("../assets/kobelco-excavator.jpg"); }
-.ph-lnt       { --ph-photo: url("../assets/lnt-excavator.jpg"); }
-.ph-midsize   { --ph-photo: url("../assets/midsize-excavator.jpg"); }
-.ph-support   { --ph-photo: url("../assets/support-plant.jpg"); }
+.slider-dots button {
+  width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.slider-dots button::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  background: rgba(255,255,255,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.25); transition: background .2s, transform .2s;
+}
+.slider-dots button[aria-current="true"]::before { background: #fff; transform: scale(1.25); }
+.slider-arrow {
+  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.85); color: var(--navy); font-size: 1.3rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .2s;
+}
+.slider-arrow.prev { left: 10px; } .slider-arrow.next { right: 10px; }
+.slider:hover .slider-arrow, .slider:focus-within .slider-arrow { opacity: 1; }
+@media (hover: none) { .slider-arrow { display: none; } }
 
 /* ---------- Fleet ---------- */
 .fleet-grid { margin-bottom: 48px; }
-.fleet-card .media-ph { aspect-ratio: 16 / 8; }
+.fleet-card .slider { aspect-ratio: 16 / 9; }
 .fleet-tags { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .tag {
   font-family: var(--font-head); font-weight: 700; font-size: .7rem; letter-spacing: .08em;
@@ -394,6 +417,10 @@ a.contact-item:hover { color: #9EE08F; }
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 1080px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+}
 @media (max-width: 960px) {
   .nav-toggle { display: flex; }
   .primary-nav {
@@ -418,6 +445,12 @@ a.contact-item:hover { color: #9EE08F; }
   .section { padding: 72px 0; }
   .grid-2, .grid-3, .grid-4, .hire-cols, .form-actions { grid-template-columns: 1fr; }
   .hero { padding: 72px 0; min-height: auto; }
+  .hero-media {
+    background:
+      linear-gradient(180deg, rgba(14,28,90,.9) 0%, rgba(21,40,123,.82) 100%),
+      url("../assets/hero-excavator.jpg") 75% center / cover no-repeat,
+      #15287B;
+  }
   .hero-ctas .btn { width: 100%; }
   .hire-compare, .inquiry-form, .contact-info { padding: 24px; }
   .spec-table > div { grid-template-columns: 1fr; gap: 2px; }
